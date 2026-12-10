@@ -7,7 +7,7 @@
 ## 실행 방법
 
 ```bash
-cd downloads/pa_app
+cd final-simulator
 pip install -r requirements.txt
 streamlit run app.py
 ```
@@ -57,7 +57,7 @@ streamlit run app.py
 ## 파일
 
 ```
-downloads/pa_app/
+final-simulator/
 ├── app.py                  # Streamlit 앱 (4탭)
 ├── requirements.txt
 ├── README.md
