@@ -5,7 +5,8 @@
 국민대학교 경영대학원 「피플애널리틱스」 기말 프로젝트 (2026 가을학기)
 
 - 입력 자료(앱 내 포함): assets/model_params.json (기업 단위 통계 요약치·회귀/SEM 계수·
-  업종 벤치마크·경고), assets/fig1~4.png (익명화된 집계 그림)
+  업종 벤치마크·경고), assets/benchmark_population_sizes.json (모집단 업종×규모 3×3 벤치마크,
+  analysis_results_v2.md 표 4-1과 전 셀 대조 확인), assets/fig1~4.png (익명화된 집계 그림)
 - 리뷰 원문, 기업 실명 매핑 CSV, 개별 기업 행 자료는 이 폴더에 포함하지 않는다.
 - 이 앱의 수치는 모두 run_analysis.py(seed=20261210)의 출력에서 가져왔다.
   앱은 어떤 수치도 새로 추정하지 않는다(임의 계수·임의 단가 없음).
@@ -57,6 +58,13 @@ def load_params() -> dict:
         return json.load(f)
 
 
+@st.cache_data(show_spinner=False)
+def load_size_bench() -> dict:
+    """모집단 업종×규모(3구간) 벤치마크 — analysis_results_v2.md 표 4-1과 전 셀 대조 확인된 값."""
+    with open(ASSETS / "benchmark_population_sizes.json", encoding="utf-8") as f:
+        return json.load(f)
+
+
 @st.cache_resource(show_spinner=False)
 def setup_font() -> str:
     """한글 폰트 등록(차트 글자 깨짐 방지). 폰트가 없으면 기본 폰트로 동작."""
@@ -72,6 +80,7 @@ def setup_font() -> str:
 
 
 P = load_params()
+BENCH_SIZE = load_size_bench()           # 업종×규모(30인 미만/30~99인/100인 이상) 벤치마크
 setup_font()
 
 FR = P["feature_reference"]          # 변수별 표본 평균·표준편차
@@ -104,6 +113,8 @@ A_PATH_CI = (0.085, 0.603)
 POL_MEAN, POL_SD = -0.032, 0.210
 
 INDUSTRIES = ["항공", "여행", "호텔·숙박·관광"]
+SIZE_ALL = "전체(모집단)"
+SIZE_OPTIONS = [SIZE_ALL] + [s for s in BENCH_SIZE["size_bins"] if s not in SIZE_ALL]
 INDUSTRY_LABEL = {
     "항공": "항공 (n=143)",
     "여행": "여행·OTA (n=827)",
@@ -191,12 +202,17 @@ def quantile_percentile(value: float, q: dict) -> float:
     return float(np.interp(value, xs, ps))
 
 
-def fig_industry_bench(user_value: float, user_industry: str):
-    """업종 3집단 사분위 요약 + 사용자 값 표시."""
+def fig_industry_bench(user_value: float, user_industry: str, stats_map: dict | None = None, show_n: bool = False):
+    """업종 3집단 사분위 요약 + 사용자 값 표시.
+
+    stats_map 을 주면 그 비교군(예: 특정 규모층의 3개 업종)으로 그린다. 키는 업종명,
+    값은 p10·p25·median·p75·p90·n 을 담은 dict(모집단 전체 분포와 규모층 분포 모두 같은 형태).
+    """
+    bench = stats_map if stats_map is not None else BENCH["by_industry"]
     order = INDUSTRIES
     stats, labels = [], []
     for name in order:
-        d = BENCH["by_industry"][name]
+        d = bench[name]
         stats.append(
             {
                 "label": name,
@@ -208,7 +224,7 @@ def fig_industry_bench(user_value: float, user_industry: str):
                 "fliers": [],
             }
         )
-        labels.append(name)
+        labels.append(f"{name}\n(n={d['n']:,})" if show_n else name)
 
     fig, ax = plt.subplots(figsize=(7.6, 3.1), dpi=200)
     bxp_kw = dict(
@@ -230,7 +246,7 @@ def fig_industry_bench(user_value: float, user_industry: str):
             patch.set_linewidth(2.0)
 
     for i, name in enumerate(order, start=1):
-        d = BENCH["by_industry"][name]
+        d = bench[name]
         ax.text(
             d["median"],
             i - 0.40,
@@ -258,7 +274,7 @@ def fig_industry_bench(user_value: float, user_industry: str):
         bbox=dict(facecolor="white", edgecolor="none", pad=1.5),
     )
     ax.set_yticks(range(1, len(order) + 1))
-    ax.set_yticklabels([f"{n}" for n in labels], fontsize=9)
+    ax.set_yticklabels(labels, fontsize=8.5 if show_n else 9)
     ax.set_ylim(0.35, len(order) + 1.15)
     ax.set_xlabel("연간 상실률(%p) = 12개월 상실가입자 ÷ 평균가입자", fontsize=9, color="#333")
     ax.tick_params(axis="x", labelsize=8)
@@ -304,7 +320,7 @@ with st.sidebar:
     st.markdown("**이 앱이 하는 것**")
     st.markdown(
         "- 리뷰 텍스트로 **직원 인식**을 진단\n"
-        "- 국민연금 **1,680개사** 업종 벤치마크에 위치 확인\n"
+        "- 국민연금 **1,680개사** 업종×규모 벤치마크에 위치 확인\n"
         "- 검증되지 않은 **what-if**를 경고와 함께 탐색"
     )
     st.markdown("**이 앱이 하지 않는 것**")
@@ -390,7 +406,7 @@ with col3:
           <h4>업종 차이는 실재하지만 효과크기는 10.5% (모집단 1,680개사)</h4>
           <p>연간상실률 중앙값 <b>항공 20.7% &lt; 여행 32.4% &lt; 호텔·숙박·관광 52.5%p</b>
           (Kruskal-Wallis H=177.8, p=2.5e-39, <b>η²=0.105</b>). 우리 회사 이직률은
-          <b>같은 업종·같은 규모 안에서</b> 읽어야 합니다(보고서 표 9).</p>
+          <b>같은 업종·같은 규모 안에서</b> 읽어야 합니다(② 탭에서 규모 선택, 보고서 표 9·제언 ②).</p>
         </div>
         """,
         unsafe_allow_html=True,
@@ -532,13 +548,14 @@ with tab1:
 
 # ============================ TAB 2 =========================================
 with tab2:
-    st.markdown("### ② 업종별 퇴사율 벤치마크 — 국민연금 모집단 1,680개사")
+    st.markdown("### ② 업종별 퇴사율 벤치마크 — 국민연금 모집단 1,680개사 · 업종 × 규모(3×3)")
     st.caption(
         "결과변수는 국민연금 가입사업장 12개월 **연간 상실률**(상실가입자 합 ÷ 평균가입자 × 100)로, "
-        "자발적 퇴사가 아닌 **퇴사율 proxy**입니다(기간제·일용직 계약만료·계열 이동 포함)."
+        "자발적 퇴사가 아닌 **퇴사율 proxy**입니다(기간제·일용직 계약만료·계열 이동 포함). "
+        "규모는 **평균가입자수** 기준 30인 미만 / 30~99인 / 100인 이상으로 나누었습니다."
     )
 
-    c_in1, c_in2 = st.columns([1.2, 1])
+    c_in1, c_in2, c_in3 = st.columns([1.15, 1.0, 1.0])
     with c_in1:
         industry = st.selectbox(
             "우리 회사 업종",
@@ -548,6 +565,13 @@ with tab2:
             help="국민연금 업종코드는 법인 신고값이라 호텔·여행 구분이 깨져 있어, 3집단 비교는 모집단(1,680개사) 기준입니다.",
         )
     with c_in2:
+        size_choice = st.selectbox(
+            "우리 회사 규모",
+            SIZE_OPTIONS,
+            index=0,
+            help="평균가입자수 기준입니다. '전체(모집단)'을 고르면 규모로 나누지 않은 업종 전체 분포(기존 화면)와 비교합니다.",
+        )
+    with c_in3:
         cur_rate = st.number_input(
             "현재 연간 상실률(%p)",
             min_value=0.0,
@@ -557,39 +581,98 @@ with tab2:
             help=f"모르면 표본 중앙값({OUT['median']}%p)으로 두고 보세요. 100%p 초과는 기간제·일용직 비중이 큰 사업장에서 흔합니다.",
         )
 
-    q = BENCH["by_industry"][industry]
+    size_key = None if size_choice == SIZE_ALL else size_choice
+    if size_key is None:
+        q = BENCH["by_industry"][industry]
+        bench_map = BENCH["by_industry"]
+        scope_label = f"{industry} 전체 규모"
+    else:
+        q = BENCH_SIZE["by_industry"][industry][size_key]
+        bench_map = {ind: BENCH_SIZE["by_industry"][ind][size_key] for ind in INDUSTRIES}
+        scope_label = f"{industry} · {size_key}"
+
     pctile = quantile_percentile(cur_rate, q)
     diff_med = cur_rate - q["median"]
     iqr = q["p75"] - q["p25"]
 
     k1, k2, k3, k4 = st.columns(4)
-    k1.metric("업종 내 백분위", f"{pctile:.0f}", help="공표된 분위수(p10·p25·중앙값·p75·p90) 사이 선형 보간 근사치. 높을수록 이직이 많음.")
-    k2.metric("업종 중앙값", f"{q['median']:.1f}%p", delta=f"{diff_med:+.1f} vs 중앙값", delta_color="inverse")
+    k1.metric(
+        "비교군 내 백분위",
+        f"{pctile:.0f}",
+        help="공표된 분위수(p10·p25·중앙값·p75·p90) 사이 선형 보간 근사치. 높을수록 이직이 많음.",
+    )
+    k2.metric("비교군 중앙값", f"{q['median']:.1f}%p", delta=f"{diff_med:+.1f} vs 중앙값", delta_color="inverse")
     k3.metric("사분위 범위(p25~p75)", f"{q['p25']:.1f}~{q['p75']:.1f}", help=f"IQR {iqr:.1f}%p")
-    k4.metric("모집단", f"{q['n']:,}개사", help=f"업종 평균 {q['mean']:.1f}%p")
+    k4.metric("비교군", f"{q['n']:,}개사", help=f"비교군 평균 {q['mean']:.1f}%p · 비교군: {scope_label}")
+
+    if size_key is not None:
+        se = BENCH_SIZE["size_effect"]
+        kw_i = se["kw_within_industry"][industry]
+        n_all_ind = BENCH["by_industry"][industry]["n"]
+        share = q["n"] / n_all_ind * 100
+        st.markdown(
+            f'<div class="note">비교군 = <b>{scope_label}</b> {q["n"]:,}개사'
+            f' (같은 업종 전체 {n_all_ind:,}개사 중 {share:.0f}%). '
+            "규모 자체는 상실률을 가르지 않습니다"
+            f' — {industry} 안에서 규모 3구간 차이는 H={kw_i["H"]:.2f}, p={kw_i["p"]:.2f}로 비유의,'
+            f' 모집단 전체 규모↔상실률 상관도 ρ={se["rho_size_vs_loss"]:+.3f}로 사실상 0입니다.'
+            " 따라서 규모 구간은 ‘작은 회사라서 많이 나간다’가 아니라 <b>같은 규모의 비교군</b>을 보여주는 용도입니다.</div>",
+            unsafe_allow_html=True,
+        )
 
     if pctile >= 75:
         msg, box = (
-            f"우리 회사는 <b>{industry}</b> {q['n']:,}개사 중 <b>상위 {100 - pctile:.0f}%</b> 수준으로 이직이 많은 편입니다. "
-            "같은 업종 안에서도 구조적 상단에 있으므로, 채용·교육 재투자 비용을 먼저 계량하세요.",
+            f"우리 회사는 <b>{scope_label}</b> 비교군 {q['n']:,}개사 중 <b>상위 {100 - pctile:.0f}%</b> 수준으로 이직이 많은 편입니다. "
+            "같은 비교군 안에서도 구조적 상단에 있으므로, 채용·교육 재투자 비용을 먼저 계량하세요.",
             "danger",
         )
     elif pctile <= 25:
         msg, box = (
-            f"우리 회사는 <b>{industry}</b> {q['n']:,}개사 중 <b>하위 {pctile:.0f}%</b> 수준으로 이직이 적은 편입니다. "
-            "업종 평균 대비 구조적 이점이 있으니, 이 수준을 유지하는 요인을 내부 데이터로 확인하세요.",
+            f"우리 회사는 <b>{scope_label}</b> 비교군 {q['n']:,}개사 중 <b>하위 {pctile:.0f}%</b> 수준으로 이직이 적은 편입니다. "
+            "같은 비교군 평균 대비 구조적 이점이 있으니, 이 수준을 유지하는 요인을 내부 데이터로 확인하세요.",
             "warn",
         )
     else:
         msg, box = (
-            f"우리 회사는 <b>{industry}</b> 업종의 <b>중간 영역(사분위 안)</b>에 있습니다. "
-            "업종 차이는 실재하지만 변동의 약 10.5%를 설명하는 중간 크기이므로, 개선 여지는 ‘업종 중앙값 대비’로 판단하세요.",
+            f"우리 회사는 <b>{scope_label}</b> 비교군의 <b>중간 영역(사분위 안)</b>에 있습니다. "
+            "업종 차이는 실재하지만 변동의 약 10.5%를 설명하는 중간 크기이므로, 개선 여지는 ‘비교군 중앙값 대비’로 판단하세요.",
             "warn",
         )
     st.markdown(f'<div class="{box}">{msg}</div>', unsafe_allow_html=True)
 
-    st.pyplot(fig_industry_bench(cur_rate, industry), clear_figure=True)
-    st.caption("상자 = 사분위(p25~p75), 굵은 선 = 중앙값, 수염 = p10~p90, 점선 = 우리 회사 입력값.")
+    st.pyplot(fig_industry_bench(cur_rate, industry, bench_map, show_n=size_key is not None), clear_figure=True)
+    if size_key is None:
+        st.caption("상자 = 사분위(p25~p75), 굵은 선 = 중앙값, 수염 = p10~p90, 점선 = 우리 회사 입력값.")
+    else:
+        st.caption(
+            f"상자 = 사분위(p25~p75), 굵은 선 = 중앙값, 수염 = p10~p90, 점선 = 우리 회사 입력값. "
+            f"<b>같은 규모층({size_key}) 안의 3개 업종</b>을 비교합니다(막대 옆 n = 그 칸의 사업장 수)."
+        )
+
+    st.markdown("#### 같은 업종 · 규모별 위치 (3×3의 한 줄)")
+    pos_rows = []
+    for s in SIZE_OPTIONS:
+        d = BENCH["by_industry"][industry] if s == SIZE_ALL else BENCH_SIZE["by_industry"][industry][s]
+        pos_rows.append(
+            {
+                "규모 구간": s,
+                "선택": "✔" if s == size_choice else "",
+                "n": d["n"],
+                "평균(%p)": round(d["mean"], 1),
+                "중앙값(%p)": d["median"],
+                "p25~p75": f"{d['p25']:.1f}~{d['p75']:.1f}",
+                "우리 위치(백분위)": round(quantile_percentile(cur_rate, d)),
+            }
+        )
+    st.dataframe(pd.DataFrame(pos_rows), hide_index=True, width="stretch")
+    _kw_i = BENCH_SIZE["size_effect"]["kw_within_industry"][industry]
+    _meds = [BENCH_SIZE["by_industry"][industry][s]["median"] for s in SIZE_OPTIONS[1:]]
+    st.caption(
+        f"입력한 상실률({cur_rate:.1f}%p)이 각 비교군에서 차지하는 백분위입니다. `전체(모집단)` 행은 규모를 나누지 않은 "
+        f"업종 전체 분포입니다. {industry}의 세 규모층 중앙값은 {min(_meds):.1f}~{max(_meds):.1f}%p로 차이가 작고 "
+        f"업종 내 규모 차이도 비유의합니다(H={_kw_i['H']:.2f}, p={_kw_i['p']:.2f}) — **같은 업종·같은 규모**를 고르는 것은 "
+        "비교군을 더 비슷하게 맞추는 작업이지, 규모가 퇴사율을 설명한다는 뜻이 아닙니다."
+    )
 
     st.markdown("#### 이 화면에서 가져갈 실무 시사점 3가지")
     s1, s2, s3 = st.columns(3, gap="medium")
@@ -598,9 +681,9 @@ with tab2:
             f"""
             <div class="card c3">
               <span class="tag">시사점 1</span>
-              <h4>목표는 업종 중앙값으로 잡는다</h4>
-              <p>전사 공통 목표(예: “상실률 30%”)보다 <b>{industry} 중앙값 {q['median']:.1f}%p</b> 대비
-              상대 목표가 합리적입니다. 업종이 다르면 같은 수치도 의미가 달라집니다.</p>
+              <h4>목표는 같은 비교군 중앙값으로 잡는다</h4>
+              <p>전사 공통 목표(예: “상실률 30%”)보다 <b>{scope_label} 중앙값 {q['median']:.1f}%p</b> 대비
+              상대 목표가 합리적입니다. 업종과 규모가 다르면 같은 수치도 의미가 달라집니다.</p>
             </div>
             """,
             unsafe_allow_html=True,
@@ -631,7 +714,43 @@ with tab2:
             unsafe_allow_html=True,
         )
 
-    with st.expander("업종 3집단 통계표 · 검정 결과 · 표본(45개사) 비교", expanded=False):
+    with st.expander("3×3 벤치마크 표(업종 × 규모) · 검정 결과 · 표본(45개사) 비교", expanded=False):
+        st.markdown("**모집단 1,680개사 — 업종 × 규모 3구간 (3×3)**")
+        tbl33 = pd.DataFrame(
+            [
+                {
+                    "업종": g,
+                    "규모": s,
+                    "n": d["n"],
+                    "평균(%p)": round(d["mean"], 1),
+                    "중앙값(%p)": d["median"],
+                    "p25": d["p25"],
+                    "p75": d["p75"],
+                    "IQR": d["iqr"],
+                    "우리 위치(백분위)": round(quantile_percentile(cur_rate, d)),
+                }
+                for g in INDUSTRIES + ["전체"]
+                for s in SIZE_OPTIONS[1:]
+                for d in [BENCH_SIZE["by_industry"][g][s]]
+            ]
+        )
+        st.dataframe(tbl33, hide_index=True, width="stretch")
+        st.caption(
+            "출처: `analysis_results_v2.md` 표 4-1. `build_benchmark_sizes.py`가 원자료에서 다시 집계해 n·평균·중앙값·Q1·Q3·IQR **전 셀 일치**를 확인했습니다. "
+            "우리 위치는 입력한 상실률의 백분위(분위수 선형보간)입니다."
+        )
+        _se = BENCH_SIZE["size_effect"]
+        st.markdown(
+            "**3×3을 읽는 두 가지 규칙**\n"
+            f"- **규모층 안에서도 업종 차이는 유지됩니다**: 30인 미만 η²={_se['kw_within_size']['30인 미만']['eta2']:.3f}, "
+            f"30~99인 η²={_se['kw_within_size']['30~99인']['eta2']:.3f}, 100인 이상 η²={_se['kw_within_size']['100인 이상']['eta2']:.3f} (모두 p<.001). "
+            "→ 업종이 다르면 같은 규모라도 비교 대상이 아닙니다.\n"
+            f"- **업종 안에서 규모 효과는 없습니다**: 항공 H={_se['kw_within_industry']['항공']['H']:.2f}(p={_se['kw_within_industry']['항공']['p']:.2f}), "
+            f"여행 H={_se['kw_within_industry']['여행']['H']:.2f}(p={_se['kw_within_industry']['여행']['p']:.2f}), "
+            f"호텔·숙박·관광 H={_se['kw_within_industry']['호텔·숙박·관광']['H']:.2f}(p={_se['kw_within_industry']['호텔·숙박·관광']['p']:.2f}), "
+            f"전체 규모↔상실률 ρ={_se['rho_size_vs_loss']:+.3f}. → 규모 칸은 ‘같은 조건의 비교군’일 뿐, 규모가 원인이 아닙니다."
+        )
+        st.markdown("**모집단 — 업종 3집단(규모 구분 없음)**")
         tbl = pd.DataFrame(
             [
                 {
@@ -880,6 +999,8 @@ with tab4:
                 {"검증": "ML 회귀 (LOOCV)", "결과": "R²=−0.06~−0.90", "판정": "무정보보다 나쁨"},
                 {"검증": "고이직(≥40%) 분류", "결과": "AUC 0.464 (기준 0.5)", "판정": "무정보 수준"},
                 {"검증": "업종 차이 (모집단 1,680개사)", "결과": "H=177.78, p=2.49e-39, 중앙값 20.7~52.5%p", "판정": "유의"},
+                {"검증": "같은 규모층 안 업종 차이", "결과": "30인 미만 η²=0.088 / 30~99인 0.167 / 100인 이상 0.314 (p<.001)", "판정": "유의 (규모 교란 아님)"},
+                {"검증": "같은 업종 안 규모 차이", "결과": "H=0.80~1.57, p=0.46~0.67, ρ(규모,상실률)=+0.084", "판정": "비유의 (규모 효과 없음)"},
             ]
         ),
         hide_index=True,
@@ -941,8 +1062,8 @@ with tab4:
         """
         1. **① 직원 인식 진단** — 우리 회사 5축 점수와 리뷰 감성 점수를 넣고, 표본 45개사 내 백분위와
            SEM 기반 예상 인식(추천율·CEO지지율·사내문화)을 확인합니다.
-        2. **② 업종 벤치마크** — 업종과 현재 연간 상실률을 넣어 1,680개사 안에서의 백분위를 봅니다.
-           **여기서 나온 위치가 이 앱의 가장 단단한 실무 시사점입니다.**
+        2. **② 업종 벤치마크** — 업종·**규모 구간(전체/30인 미만/30~99인/100인 이상)**과 현재 연간 상실률을 넣어
+           1,680개사 안에서의 백분위를 봅니다. **여기서 나온 위치가 이 앱의 가장 단단한 실무 시사점입니다.**
         3. **③ 시나리오** — 레버를 움직여 민감도만 확인합니다. 붉은 경고를 반드시 함께 읽고,
            결과를 보고서·품의서의 근거 수치로 인용하지 않습니다.
         4. **④ 방법론** — 수치의 출처·한계·윤리 원칙을 확인합니다.
@@ -969,8 +1090,11 @@ with tab4:
         |---|---|
         | `app.py` | 이 Streamlit 앱 |
         | `assets/model_params.json` | 기업 단위 통계 요약치·회귀/SEM 계수·업종 벤치마크·경고 |
+        | `assets/benchmark_population_sizes.json` | 모집단 업종×규모 3×3 벤치마크(탭 ② 규모 선택) — 표 4-1 전 셀 대조 확인 |
         | `assets/fig1~4.png` | 익명화된 집계 그림 |
         | `../pa_data/run_analysis.py` | 모든 수치를 생성하는 재현 스크립트(seed=20261210, 약 1.5분) |
+        | `../pa_data/run_analysis_v2.py` | 보완 분석(v2: 시차모형·규모 벤치마크·클러스터 보정) 스크립트 |
+        | `../pa_data/build_benchmark_sizes.py` | 3×3 벤치마크 JSON 생성·표 4-1 자동 대조 스크립트 |
 
         ```bash
         pip install -r requirements.txt
