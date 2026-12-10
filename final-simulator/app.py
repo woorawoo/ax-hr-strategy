@@ -642,11 +642,11 @@ with tab2:
 
     st.pyplot(fig_industry_bench(cur_rate, industry, bench_map, show_n=size_key is not None), clear_figure=True)
     if size_key is None:
-        st.caption("상자 = 사분위(p25~p75), 굵은 선 = 중앙값, 수염 = p10~p90, 점선 = 우리 회사 입력값.")
+        st.caption("상자 = 사분위(p25–p75), 굵은 선 = 중앙값, 수염 = p10–p90, 점선 = 우리 회사 입력값.")
     else:
         st.caption(
-            f"상자 = 사분위(p25~p75), 굵은 선 = 중앙값, 수염 = p10~p90, 점선 = 우리 회사 입력값. "
-            f"<b>같은 규모층({size_key}) 안의 3개 업종</b>을 비교합니다(막대 옆 n = 그 칸의 사업장 수)."
+            "상자 = 사분위(p25–p75), 굵은 선 = 중앙값, 수염 = p10–p90, 점선 = 우리 회사 입력값. "
+            f"**같은 규모층({size_key}) 안의 3개 업종**을 비교합니다(막대 옆 n = 그 칸의 사업장 수)."
         )
 
     st.markdown("#### 같은 업종 · 규모별 위치 (3×3의 한 줄)")
