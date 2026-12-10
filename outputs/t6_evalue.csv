@@ -1,0 +1,9 @@
+﻿contrast,part,d,RR_approx,E_value
+H1_Build-Buy,est,0.679,1.855,3.115
+H1_Build-Buy,lo,0.142,1.137,1.533
+H1_Build-Borrow,est,1.06,2.624,4.688
+H1_Build-Borrow,lo,0.615,1.751,2.897
+H2_Build-Buy,est,1.348,3.409,6.276
+H2_Build-Buy,hi,0.834,2.136,3.694
+H2_Buy-Borrow,est,0.7,1.89,3.187
+H2_Buy-Borrow,lo,0.293,1.306,1.938

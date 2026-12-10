@@ -1,0 +1,19 @@
+{
+ "pass": {
+  "theory_H1_support>=0.8": 1.0,
+  "theory_H2_support>=0.8": 1.0,
+  "theory_H3_support>=0.8": 1.0,
+  "theory_H4_support>=0.8": 0.0,
+  "null_any_superiority<=0.1": 0.0,
+  "reverse_no_hire>=0.8": 1.0
+ },
+ "values": {
+  "theory_H1_support": 0.8,
+  "theory_H2_support": 0.98,
+  "theory_H3_support": 1.0,
+  "theory_H4_support": 0.41,
+  "theory_H5_support(참고)": 0.97,
+  "null_any_superiority": 0.21,
+  "reverse_no_hire": 1.0
+ }
+}

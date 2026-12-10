@@ -1,0 +1,161 @@
+{
+  "n_firms": 400,
+  "n_reps": 100,
+  "base_seed": 20261210,
+  "scenarios": {
+    "theory": {
+      "direct": {
+        "Build": {
+          "a": 1.0,
+          "bv": 2.0,
+          "bh": 5.0
+        },
+        "Buy": {
+          "a": 1.0,
+          "bv": 5.0,
+          "bh": -3.0
+        },
+        "Borrow": {
+          "a": 2.5,
+          "bv": 0.0,
+          "bh": 0.0,
+          "bac": 4.0
+        }
+      },
+      "ac_gain": {
+        "Build": 0.6,
+        "Buy": 0.4,
+        "Borrow": 0.1
+      },
+      "attrition": {
+        "Build": 0.1,
+        "Buy": 0.18,
+        "Borrow": 0.12
+      },
+      "acceptance": {
+        "Build": 0.3,
+        "Buy": -0.2,
+        "Borrow": 0.0
+      },
+      "cost": {
+        "Build": [
+          40,
+          8
+        ],
+        "Buy": [
+          70,
+          10
+        ],
+        "Borrow": [
+          30,
+          10
+        ]
+      }
+    },
+    "null": {
+      "direct": {
+        "Build": {
+          "a": 2.0,
+          "bv": 0.0,
+          "bh": 0.0
+        },
+        "Buy": {
+          "a": 2.0,
+          "bv": 0.0,
+          "bh": 0.0
+        },
+        "Borrow": {
+          "a": 2.0,
+          "bv": 0.0,
+          "bh": 0.0
+        }
+      },
+      "ac_gain": {
+        "Build": 0.3,
+        "Buy": 0.3,
+        "Borrow": 0.3
+      },
+      "attrition": {
+        "Build": 0.13,
+        "Buy": 0.13,
+        "Borrow": 0.13
+      },
+      "acceptance": {
+        "Build": 0.0,
+        "Buy": 0.0,
+        "Borrow": 0.0
+      },
+      "cost": {
+        "Build": [
+          40,
+          8
+        ],
+        "Buy": [
+          70,
+          10
+        ],
+        "Borrow": [
+          30,
+          10
+        ]
+      }
+    },
+    "reverse": {
+      "direct": {
+        "Build": {
+          "a": 1.0,
+          "bv": 2.0,
+          "bh": 5.0
+        },
+        "Buy": {
+          "a": -1.0,
+          "bv": 1.0,
+          "bh": -1.0
+        },
+        "Borrow": {
+          "a": 2.5,
+          "bv": 0.0,
+          "bh": 0.0,
+          "bac": 4.0
+        }
+      },
+      "ac_gain": {
+        "Build": 0.6,
+        "Buy": 0.4,
+        "Borrow": 0.1
+      },
+      "attrition": {
+        "Build": 0.1,
+        "Buy": 0.35,
+        "Borrow": 0.12
+      },
+      "acceptance": {
+        "Build": 0.3,
+        "Buy": -0.5,
+        "Borrow": 0.0
+      },
+      "cost": {
+        "Build": [
+          40,
+          8
+        ],
+        "Buy": [
+          90,
+          10
+        ],
+        "Borrow": [
+          30,
+          10
+        ]
+      }
+    }
+  },
+  "y_base": 15.0,
+  "y_noise_sd": 6.0,
+  "lambda_ac": 3.0,
+  "u_on_y": 0.8,
+  "ac_post_noise_sd": 0.5,
+  "kli_tech_shortage": 0.498,
+  "kli_cost_burden": 0.487,
+  "note": "가상데이터. 실제 기업 데이터 아님."
+}

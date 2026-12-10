@@ -1,0 +1,15 @@
+# 허용 목록 방식: 아래에 적은 것만 저장소에 올린다
+/*
+!/.gitignore
+!/.nojekyll
+!/README.md
+!/index.html
+!/ai_log_public.md
+!/app/
+!/src/
+!/data/
+!/outputs/
+!/report/
+__pycache__/
+*.pyc
+.env

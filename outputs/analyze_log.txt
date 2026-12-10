@@ -1,0 +1,4 @@
+[theory] H1=지지 H2=지지 H3=지지 H4=지지 H5=지지 NO_HIRE=False
+[null] H1=판정불가 H2=기각 H3=판정불가 H4=판정불가 H5=기각 NO_HIRE=True
+[reverse] H1=지지 H2=판정불가 H3=지지 H4=지지 H5=지지 NO_HIRE=True
+outputs saved: ['analyze_log.txt', 'f1_balance.png', 'f2_cell_effects.png', 'f3_h4_moderation.png', 'fA1_qq.png', 'rep0_summary.json', 't1_choice_mnlogit.csv', 't2_balance_smd.csv', 't3_contrasts_theory_rep0.csv', 't4_vif.csv', 't5_assumption_checks.json', 't6_evalue.csv', 't7_validation_summary.csv', 't8_prereg_pass.json', 'validation_null.csv', 'validation_reverse.csv', 'validation_theory.csv']
