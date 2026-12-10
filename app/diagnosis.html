@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AX 인력전략 진단기 — Build · Buy · Borrow</title>
+<title>IT 중소기업 이탈 위험 점검기 — 국민연금 공공데이터 + 직원 리뷰</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
@@ -74,7 +74,7 @@ input[type=number]{width:100%;font:inherit;font-size:1rem;padding:8px 10px;borde
 
 /* 근거 막대 */
 .bars{margin-top:8px}
-.bar-row{display:grid;grid-template-columns:72px 1fr 120px;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid #EEF1F3}
+.bar-row{display:grid;grid-template-columns:72px 1fr 130px;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid #EEF1F3}
 .bar-row .lab{font-weight:700}
 .track{position:relative;height:18px;background:#F1F4F6;border-radius:3px}
 .track .ci{position:absolute;top:6px;height:6px;border-radius:3px;opacity:.35}
@@ -97,276 +97,126 @@ table.rules th{font-weight:700;color:var(--muted);font-size:.8125rem}
 .check li{margin:6px 0}
 footer{color:var(--muted);font-size:.8125rem;padding:28px 0 48px;border-top:1px solid var(--rule)}
 @media (prefers-reduced-motion:no-preference){.verdict{transition:border-color .25s}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.two label.f{margin-bottom:8px}
+.costtbl{width:100%;border-collapse:collapse;font-size:.875rem;margin-top:10px}
+.costtbl td,.costtbl th{padding:6px 8px;border-bottom:1px solid #EEF1F3;text-align:right}
+.costtbl th:first-child,.costtbl td:first-child{text-align:left}
+.flag{display:inline-block;font-size:.75rem;font-weight:700;padding:1px 7px;border-radius:999px;background:#EEF1F3;color:var(--muted);margin-left:6px}
+.warnline{color:#8A2D2D;font-size:.8125rem;margin-top:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.big{font-size:3rem;font-weight:800;letter-spacing:-.03em;line-height:1;margin:6px 0 4px;color:var(--buy)}
+.muted{color:var(--muted);font-size:.875rem}
+.dist{position:relative;height:46px;margin:18px 0 6px}
+.dist .band{position:absolute;top:14px;height:16px;background:var(--buy-t);border-radius:3px}
+.dist .mid{position:absolute;top:10px;width:2px;height:24px;background:#8A949E}
+.dist .me{position:absolute;top:4px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--buy);border:2px solid #fff;box-shadow:0 0 0 1px var(--buy)}
+.dist .pi{position:absolute;top:36px;height:4px;background:var(--buy);opacity:.35;border-radius:2px}
+.ticks2{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted)}
+.card{border:1px solid var(--rule);border-radius:8px;padding:14px 16px;margin-top:14px}
+.card h3{margin:0 0 6px;font-size:1rem}
+input[type=range]{width:100%}
+select{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--rule);border-radius:6px;background:#fff}
 </style>
 </head>
 <body>
-
 <div class="notice" role="note"><div class="wrap">
-  <strong>가상데이터 기반 도구입니다.</strong> 공개 통계로 일부 모수를 맞춘 가상 기업 400곳 분석에서 도출한 의사결정 규칙이며, 실제 기업 데이터로 검증되지 않았습니다. 화면의 성과 수치는 현실 예측값이 아닙니다.
+  <strong>실데이터 기반 도구입니다.</strong> 국민연금 가입 사업장 내역(공공데이터포털)의 IT·소프트웨어 법인 2,224곳과, 그중 35곳의 공개 직원 리뷰 감성으로 만든 예측입니다. 예측은 인과가 아니며, 개별 직원이나 회사를 평가하는 데 쓰지 않습니다.
 </div></div>
-
 <div class="wrap">
 <header class="top">
-  <h1>AI를 도입할 때, AX 인력은 키울까요, 뽑을까요, 맡길까요?</h1>
-  <p>필요한 AI 역량이 회사에 얼마나 중요한지, 우리 회사만의 지식이 얼마나 필요한지, 지금 회사가 외부 지식을 소화할 기반이 있는지를 넣으면 세 가지 인력 전략 중 무엇이 맞는지와 그 근거를 보여 줍니다.</p>
+  <h1>우리 회사의 내년 인력 이탈, 업계와 비교하면 어느 정도일까요?</h1>
+  <p>지난 2년의 퇴사·입사 규모를 넣으면 비슷한 IT 중소기업 2,224곳의 실제 자료로 내년 이탈률을 예측합니다. 직원 리뷰 분위기를 넣어 보면, 리뷰가 예측을 얼마나 바꾸는지도 확인할 수 있습니다.</p>
 </header>
-
 <div class="grid">
-  <!-- 입력 -->
-  <form class="panel" id="f" aria-labelledby="in-h" onsubmit="return false">
-    <h2 id="in-h">회사 정보</h2>
-    <p class="sub">바꾸는 즉시 결과가 다시 계산됩니다.</p>
-
-    <fieldset>
-      <legend>필요한 AI 역량의 특성</legend>
-      <div class="f" style="margin-bottom:12px;font-size:.875rem">전략적 가치
-        <span class="h" style="display:block;color:var(--muted);font-size:.8125rem">이 AI 역량이 매출·핵심 업무 경쟁력에 얼마나 직결되나요? 1 거의 무관 · 5 핵심</span>
-        <div class="seg" role="radiogroup" aria-label="전략적 가치" id="sv"></div>
+  <form class="panel" id="f" onsubmit="return false">
+    <h2>회사 정보</h2>
+    <p class="sub">바꾸는 즉시 다시 계산됩니다.</p>
+    <fieldset><legend>규모와 인력 흐름 (지난 2년 연평균)</legend>
+      <label class="f">평균 직원 수 (국민연금 가입자)<input type="number" id="emp" min="30" max="299" value="80"></label>
+      <div class="two">
+        <label class="f">연간 퇴사자 수<input type="number" id="out" min="0" value="20"></label>
+        <label class="f">연간 입사자 수<input type="number" id="inn" min="0" value="22"></label>
       </div>
-      <div class="f" style="font-size:.875rem">기업 고유성
-        <span class="h" style="display:block;color:var(--muted);font-size:.8125rem">우리 회사 업무·데이터를 알아야만 쓸 수 있나요? 1 어디서나 같은 범용 기술 · 5 우리 회사에서만 통하는 지식</span>
-        <div class="seg" role="radiogroup" aria-label="기업 고유성" id="sp"></div>
+      <span class="h" style="display:block;color:var(--muted);font-size:.8125rem">국민연금 자격 상실·취득 기준. 정년·계열사 이동도 포함됩니다.</span>
+      <span class="warnline" id="w" style="color:#8A2D2D;font-size:.8125rem"></span>
+    </fieldset>
+    <fieldset><legend>회사 특성</legend>
+      <div class="two">
+        <label class="f">소재지<select id="seoul"><option value="1">서울</option><option value="0">서울 외</option></select></label>
+        <label class="f">업종<select id="sw"><option value="1">응용 소프트웨어 개발</option><option value="0">그 외 IT</option></select></label>
       </div>
     </fieldset>
-
-    <fieldset>
-      <legend>외부 지식을 소화할 기반 (흡수역량)</legend>
-      <label class="f">종업원 수
-        <input type="number" id="emp" min="10" max="299" step="1" value="60" inputmode="numeric">
-        <span class="h">10~299명. 분석 표본의 범위입니다.</span>
-      </label>
-      <label class="f">IT·데이터 담당 인력 수
-        <input type="number" id="it" min="0" max="299" step="1" value="2" inputmode="numeric">
-        <span class="h">겸직이면 0.5명처럼 넣지 말고 전담 인원만 셉니다.</span>
-      </label>
-      <div class="f" style="font-size:.875rem">디지털 성숙도
-        <span class="h" style="display:block;color:var(--muted);font-size:.8125rem">1 종이·엑셀 중심 · 3 업무 시스템 사용 · 5 데이터를 쌓고 분석에 씀</span>
-        <div class="seg" role="radiogroup" aria-label="디지털 성숙도" id="dm"></div>
-      </div>
-    </fieldset>
-
-    <fieldset>
-      <legend>1년 비용 견적 (백만 원)</legend>
-      <div class="costs">
-        <label>키우기<input type="number" id="c-build" min="1" step="1"></label>
-        <label>뽑기<input type="number" id="c-buy" min="1" step="1"></label>
-        <label>맡기기<input type="number" id="c-borrow" min="1" step="1"></label>
-      </div>
-      <span class="h" style="display:block;color:var(--muted);font-size:.8125rem;margin-top:6px">처음 값은 분석에 쓴 가정값입니다. 실제 견적으로 바꾸세요. 전략적 가치가 낮을 때(1~2) 판정에 쓰입니다.</span>
+    <fieldset><legend>직원 리뷰 분위기</legend>
+      <input type="range" id="sent" min="0" max="4" step="1" value="2" aria-label="리뷰 분위기">
+      <div class="ticks2"><span>매우 긍정</span><span>긍정</span><span>보통</span><span>부정</span><span>매우 부정</span></div>
+      <span class="h" style="display:block;color:var(--muted);font-size:.8125rem;margin-top:6px">분석한 35곳 리뷰 감성 분포의 하위 10%·25%·중앙·75%·90% 위치입니다.</span>
     </fieldset>
   </form>
-
-  <!-- 결과 -->
   <div class="panel" aria-live="polite">
-    <h2>역량 위치</h2>
-    <p class="sub">칸을 눌러도 위치를 바꿀 수 있습니다. 색은 분석에서 정한 판정 구간입니다.</p>
-    <div class="matrix-wrap">
-      <div class="axis-y">전략적 가치 →</div>
-      <div><div class="matrix" id="mx" role="grid" aria-label="전략적 가치와 기업 고유성 매트릭스"></div>
-        <div class="ticks" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div></div>
-      <div class="axis-x">기업 고유성 →</div>
-    </div>
-    <div class="key">
-      <span><i style="background:var(--build-t)"></i>키우기 구간</span>
-      <span><i style="background:var(--buy-t)"></i>뽑기 구간</span>
-      <span><i style="background:var(--borrow-t)"></i>맡기기 구간 (비용 비교 조건부)</span>
-      <span><i style="background:repeating-linear-gradient(135deg,#E9EDF0 0 3px,#F4F6F8 3px 6px)"></i>판정 구간 밖</span>
-    </div>
-
-    <div class="verdict" id="v"></div>
-
-    <h2 style="margin-top:28px">근거: 가상데이터에서 같은 조건 기업들의 성과</h2>
-    <p class="sub" id="ev-sub"></p>
-    <div class="bars" id="bars"></div>
-    <div class="bar-row scale-row" aria-hidden="true"><span></span><div class="scale"><span>0%</span><span>10%</span><span>20%</span><span>30%</span><span>40%</span></div><span></span></div>
+    <h2>내년 예상 이탈률 (연간)</h2>
+    <p class="big" id="pred"></p>
+    <p class="muted" id="pi"></p>
+    <div class="dist" id="dist"></div>
+    <div class="ticks2" id="dt"></div>
+    <p class="muted" style="margin-top:8px">막대: 2,224곳 중 가운데 50%(25~75%) 범위, 회색 선: 중앙값, 점: 우리 회사 예측, 아래 옅은 선: 95% 예측구간</p>
+    <div class="card"><h3 id="pos"></h3><p id="posx" class="muted" style="margin:0"></p></div>
+    <div class="card"><h3>리뷰 분위기는 예측을 거의 바꾸지 않습니다</h3>
+      <p id="sx" style="margin:0 0 6px"></p>
+      <p class="muted" style="margin:0">35곳 분석에서 리뷰 부정 감성 1단위(표준편차)당 내년 이탈률 변화는 <b>-0.11%p [95% 신뢰구간 -4.16, 3.93]</b>였습니다. 0과 구분되지 않아 예측에는 반영하지 않고, 이 범위만 보여 줍니다. 지난 이탈률이 이미 대부분을 설명했습니다.</p></div>
+    <div class="card"><h3>먼저 할 일</h3><ul id="todo" style="margin:0;padding-left:18px"></ul></div>
   </div>
 </div>
-
 <section class="more cols">
-  <div>
-    <h2>판정 규칙</h2>
-    <p>분석 전에 정해 둔 규칙(사전 해석 틀)을 그대로 씁니다. "우위"는 처리시간 절감률 차이가 5%p 이상이고 95% 신뢰구간이 0을 넘는 경우입니다.</p>
-    <table class="rules">
-      <thead><tr><th>조건</th><th>권고</th><th>분석 근거</th></tr></thead>
-      <tbody>
-        <tr><td>흡수역량 하위 25%</td><td><span class="chip build">키우기</span> 기초 역량 먼저</td><td>이 구간에서 뽑기의 우위가 확인되지 않음. 단, 1년 성과는 키우기가 가장 낮게 추정됨</td></tr>
-        <tr><td>전략적 가치 4~5, 고유성 4~5</td><td><span class="chip build">키우기</span></td><td>H1 지지. 단 관측되지 않은 요인에 취약(E-value 1.53)</td></tr>
-        <tr><td>전략적 가치 4~5, 고유성 1~2</td><td><span class="chip buy">뽑기</span></td><td>H2 지지 (반복 검증 98%)</td></tr>
-        <tr><td>전략적 가치 1~2</td><td><span class="chip borrow">맡기기</span> 비용이 맞으면</td><td>H3: 비용 대비 성과 비교. 결과는 입력한 견적이 결정</td></tr>
-        <tr><td>그 밖의 조합</td><td><span class="chip off">비교 필요</span></td><td>분석에서 판정 구간으로 정하지 않음</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <div>
-    <h2>쓰기 전에 지킬 원칙</h2>
+  <div><h2>어떻게 계산했나</h2>
     <ul>
-      <li>이 결과를 <strong>인원 감축이나 직원 평가의 근거로 쓰지 않습니다.</strong> 진단 대상은 역량 확보 방식이지 사람이 아닙니다.</li>
-      <li>"뽑기·맡기기" 권고가 나와도 기존 직원의 역할을 정하기 전에 직원 의견을 먼저 듣습니다.</li>
-      <li>키우기 대상자를 고를 때 특정 부서·연령·성별이 빠지지 않는지 확인합니다.</li>
-      <li>잘못된 권고의 비용은 한쪽으로 기웁니다. 불필요한 채용은 되돌리기 어렵고, 실패한 외부 위탁은 비교적 빨리 끊을 수 있습니다. 확신이 없으면 되돌리기 쉬운 쪽부터 시작합니다.</li>
-      <li>권고는 출발점입니다. 실제 견적, 후보자 시장, 내부 인력의 의향을 함께 봅니다.</li>
-    </ul>
-  </div>
+      <li>자료: 국민연금공단 「국민연금 가입 사업장 내역」 2023.12~2026.10 월별 공개 파일. IT·소프트웨어 업종 법인, 가입자 30~299명, 2,224곳.</li>
+      <li>이탈률 = 분기 자격 상실자 수 ÷ 평균 가입자 수를 연으로 환산. <b>자발적 퇴사율과 다릅니다</b>(정년, 계열사 이동, 납부 예외 포함).</li>
+      <li>예측 모형: 2026년 1~3분기 이탈률 ~ 2024~2025년 이탈률·입사율·규모·소재지·업종 (선형회귀, 설명력 R² 0.484).</li>
+      <li>리뷰 감성: 2024~2025년 공개 직원 리뷰 446건(35곳)의 장점·단점 감성을 AI가 점수화. 이전 이탈률을 통제하면 이후 이탈과의 관련이 확인되지 않았습니다.</li>
+    </ul></div>
+  <div><h2>쓰기 전에 지킬 원칙</h2>
+    <ul>
+      <li>예측이지 인과가 아닙니다. "퇴사자를 줄이면 내년에 이만큼 줄어든다"는 보장이 아닙니다.</li>
+      <li>결과를 직원 개인 평가, 리뷰 작성자 찾기, 리뷰 삭제 요청에 쓰지 않습니다.</li>
+      <li>예측구간이 넓습니다. 한 회사의 숫자 하나보다 업계 대비 위치와 추세를 보세요.</li>
+      <li>우리 회사의 국민연금 가입자·상실자 수는 공공데이터포털에서 누구나 확인할 수 있습니다. 구직자도 이 숫자를 봅니다.</li>
+    </ul></div>
 </section>
-
-<section class="more cols">
-  <div>
-    <h2>진단 전에 측정할 것</h2>
-    <ul class="check">
-      <li>대상 업무의 현재 처리시간 (도입 1년 후와 비교할 기준선)</li>
-      <li>그 업무가 매출·핵심 경쟁력에 얼마나 직결되는지 (전략적 가치)</li>
-      <li>필요한 지식이 우리 회사 데이터·절차에 얼마나 묶여 있는지 (고유성)</li>
-      <li>IT·데이터 전담 인력 수와 디지털 성숙도 (흡수역량)</li>
-      <li>세 방식의 1년 총비용 견적</li>
-      <li>핵심인력 이탈 위험: 채용 시 처우 경쟁력, 육성 대상자의 이직 의향</li>
-    </ul>
-  </div>
-  <div>
-    <h2>사용법</h2>
-    <ol>
-      <li>필요한 AI 역량의 전략적 가치와 고유성을 고릅니다. 역량이 여러 개면 하나씩 따로 진단합니다.</li>
-      <li>종업원 수, IT·데이터 인력, 디지털 성숙도를 넣습니다.</li>
-      <li>세 방식의 1년 비용 견적을 넣습니다.</li>
-      <li>권고와 근거를 읽고, 아래 원칙을 확인한 뒤 실제 견적·인력 상황과 함께 판단합니다.</li>
-    </ol>
-    <p style="color:var(--muted);font-size:.875rem">흡수역량은 입력값 두 개(디지털 성숙도, IT 인력 비율)로 근사합니다. 가상데이터에서 이 근사로 하위 25% 여부를 맞힌 비율은 약 80%입니다.</p>
-  </div>
-</section>
-
-<footer>
-  국민대 경영대학원 AI기반 People Analytics 기말 프로젝트 · 가상데이터 · 이론 근거: Lepak &amp; Snell (1999), Cohen &amp; Levinthal (1990) · 보정 통계: 김기민 (2026), KLI 패널브리프 제36호 · 분석: 이중강건 추정(엔트로피 균형 가중), 시나리오 3종 × 100회 검증
-</footer>
+<footer>국민대 경영대학원 AI기반 People Analytics 기말 프로젝트 · 실데이터(국민연금공단 공공데이터 + 공개 직원 리뷰, 원문 비공개·회사 익명) · 이론: Mobley (1977), Griffeth, Hom &amp; Gaertner (2000), Hom et al. (2017) · 이전 버전: <a href="_v2/diagnosis.html">v2</a>, <a href="_v1/diagnosis.html">v1</a> (가상데이터)</footer>
 </div>
-
 <script>
-const P = {"ac_model":{"b0":-1.9211132447174744,"b_dm":0.46804212711663795,"b_logit_ratio":0.5437797986929747,"q25_pred":-0.5169868633675605},
-"cells":{"H1":{"Build":{"est":28.7,"lo":26.3,"hi":31.0},"Buy":{"est":21.9,"lo":16.9,"hi":26.9},"Borrow":{"est":18.1,"lo":14.0,"hi":22.2},"n":65},
-"H2":{"Build":{"est":14.0,"lo":9.4,"hi":18.5},"Buy":{"est":27.4,"lo":24.8,"hi":29.9},"Borrow":{"est":20.4,"lo":16.2,"hi":24.6},"n":62},
-"H3":{"Build":{"est":13.4,"lo":10.6,"hi":16.2},"Buy":{"est":10.1,"lo":7.5,"hi":12.6},"Borrow":{"est":22.9,"lo":20.6,"hi":25.2},"n":132},
-"ALL":{"Build":{"est":17.9,"lo":16.4,"hi":19.4},"Buy":{"est":18.1,"lo":16.5,"hi":19.8},"Borrow":{"est":20.4,"lo":19.0,"hi":21.9},"n":400},
-"LOW_AC":{"Build":{"est":11.0,"lo":7.5,"hi":14.5},"Buy":{"est":14.3,"lo":12.0,"hi":16.7},"Borrow":{"est":13.1,"lo":11.6,"hi":14.6},"n":100}}};
-const S = ["Build","Buy","Borrow"];
-const KO = {Build:"키우기",Buy:"뽑기",Borrow:"맡기기"};
-const FULL = {Build:"내부 육성",Buy:"외부 채용",Borrow:"외부 위탁"};
-const COLOR = {Build:"var(--build)",Buy:"var(--buy)",Borrow:"var(--borrow)"};
-const st = {sv:4, sp:4, dm:3};
-const $ = id => document.getElementById(id);
-
-function seg(id, key, labels){
-  const box = $(id);
-  for(let i=1;i<=5;i++){
-    const r = document.createElement("input");
-    r.type="radio"; r.name=id; r.id=`${id}-${i}`; r.value=i; if(st[key]===i) r.checked=true;
-    r.addEventListener("change",()=>{st[key]=i; render();});
-    const l = document.createElement("label"); l.htmlFor=r.id; l.textContent=i;
-    if(labels) l.title = labels[i-1];
-    box.append(r,l);
-  }
-}
-function region(sv, sp){
-  if(sv>=4 && sp>=4) return "Build";
-  if(sv>=4 && sp<=2) return "Buy";
-  if(sv<=2) return "Borrow";
-  return "off";
-}
-function defaultCost(s, sv){
-  const v = sv-3, a = {Build:[40,8],Buy:[70,10],Borrow:[30,10]}[s];
-  return Math.max(10, Math.round(a[0]+a[1]*v));
-}
-let costTouched = {Build:false,Buy:false,Borrow:false};
-function syncCosts(){
-  for(const s of S){ const el=$(`c-${s.toLowerCase()}`); if(!costTouched[s]) el.value = defaultCost(s, st.sv); }
-}
-function acLow(){
-  const emp = Math.min(299, Math.max(10, +$("emp").value || 10));
-  const it = Math.max(0, +$("it").value || 0);
-  const m = P.ac_model;
-  const idx = m.b0 + m.b_dm*st.dm + m.b_logit_ratio*Math.log1p(it/emp*100);
-  return idx <= m.q25_pred;
-}
-function buildMatrix(){
-  const mx = $("mx");
-  for(let sv=5; sv>=1; sv--) for(let sp=1; sp<=5; sp++){
-    const b = document.createElement("button");
-    b.type="button"; const r = region(sv,sp);
-    b.className = `cell ${r==="off"?"off":r.toLowerCase()}`;
-    b.dataset.sv=sv; b.dataset.sp=sp;
-    b.setAttribute("aria-label",`전략적 가치 ${sv}, 기업 고유성 ${sp}`);
-    if(sp===1) b.innerHTML = `<span aria-hidden="true" style="position:absolute;left:5px;top:3px">${sv}</span>`;
-    b.addEventListener("click",()=>{ st.sv=sv; st.sp=sp; $(`sv-${sv}`).checked=true; $(`sp-${sp}`).checked=true; render(); });
-    mx.append(b);
-  }
-}
-function bars(cellKey){
-  const c = P.cells[cellKey], max=40, pct = x => Math.max(0,Math.min(100, x/max*100));
-  $("bars").innerHTML = S.map(s=>`
-    <div class="bar-row"><span class="lab" style="color:${COLOR[s]}">${KO[s]}</span>
-      <div class="track" role="img" aria-label="${FULL[s]} 추정 ${c[s].est}%, 95% 신뢰구간 ${c[s].lo}~${c[s].hi}%">
-        <span class="ci" style="left:${pct(c[s].lo)}%;width:${pct(c[s].hi)-pct(c[s].lo)}%;background:${COLOR[s]}"></span>
-        <span class="pt" style="left:calc(${pct(c[s].est)}% - 1px);background:${COLOR[s]}"></span></div>
-      <span class="num">${c[s].est}% <span style="font-size:.75rem">(${c[s].lo}~${c[s].hi})</span></span></div>`).join("");
-  return c;
-}
-function li(xs){ return "<ul>"+xs.map(x=>`<li>${x}</li>`).join("")+"</ul>"; }
-
+const P={"pop_model": {"n": 2224, "r2": 0.484, "params": {"const": -0.08873, "prior_loss": 0.51434, "prior_new": 0.22433, "log_size": 0.03835, "seoul": -0.0076, "sw_dev": 0.00831}, "resid_sd": 0.16860129578823677, "y_cap": 1.2728653843658535}, "pop_pct": {"0.1": 0.096, "0.25": 0.157, "0.5": 0.262, "0.75": 0.414, "0.9": 0.62}, "pop_prior_pct": {"0.1": 0.111, "0.25": 0.174, "0.5": 0.268, "0.75": 0.406, "0.9": 0.575}, "sent": {"b_pp_per_sd": -0.11, "lo": -4.16, "hi": 3.93, "n": 35, "neg_sd": 0.21905502143496713, "neg_mean": 0.3890902331359758, "neg_q": {"0.1": 0.16332586246789427, "0.25": 0.25403095441086576, "0.5": 0.34620769037315424, "0.75": 0.48585621897944, "0.9": 0.7186037666565828}}, "note": "실데이터: 국민연금 가입 사업장 내역(IT·SW 30~299명 법인) + 잡플래닛 리뷰 35곳. 예측이며 인과 아님."};
+const $=id=>document.getElementById(id);
+const pct=x=>(x*100).toFixed(1)+"%";
+const SQ=[P.sent.neg_q["0.1"],P.sent.neg_q["0.25"],P.sent.neg_q["0.5"],P.sent.neg_q["0.75"],P.sent.neg_q["0.9"]];
 function render(){
-  syncCosts();
-  document.querySelectorAll(".cell").forEach(b=>b.classList.toggle("sel", +b.dataset.sv===st.sv && +b.dataset.sp===st.sp));
-  const low = acLow(), r = region(st.sv, st.sp), v = $("v");
-  let rec, head, why = [], caution = "";
-  if(low){
-    rec="Build"; head="기초 역량부터 키우세요";
-    const c = bars("LOW_AC");
-    $("ev-sub").textContent = `흡수역량 하위 25% 기업 ${c.n}곳의 처리시간 절감률 추정치와 95% 신뢰구간 (가상데이터)`;
-    why = ["입력한 IT 인력 비율과 디지털 성숙도로 보면 외부 AI 지식을 소화할 기반이 하위 25%에 해당합니다.",
-           "이런 기업에서는 뽑기(채용)가 다른 방식보다 5%p 이상 낫다는 근거가 나오지 않았습니다.",
-           "외부 위탁의 효과도 확인되지 않았습니다. 흡수역량 이론(Cohen & Levinthal, 1990)은 외부 지식이 내부 기초 역량이 있어야 소화된다고 봅니다."];
-    caution = "1년 단기 성과만 보면 이 구간에서 키우기가 가장 낮게 추정되었습니다(11.0%). 이 권고는 단기 성과가 아니라 다음 단계 도입의 기반을 만드는 투자라는 뜻입니다. 단기 성과가 급하면 작은 범위의 외부 위탁과 병행하세요.";
-  } else if(r==="Build"){
-    rec="Build"; head="내부에서 키우세요";
-    const c = bars("H1");
-    $("ev-sub").textContent = `전략적 가치 4~5, 고유성 4~5 기업 ${c.n}곳 (가상데이터)`;
-    why = ["필요한 역량이 핵심 경쟁력에 직결되고, 우리 회사만의 지식이 많이 필요합니다.",
-           `이 조건에서 키우기가 뽑기보다 6.8%p, 맡기기보다 10.6%p 높게 추정되었습니다(둘 다 5%p 기준 이상).`,
-           "인적자원 아키텍처 이론(Lepak & Snell, 1999): 가치와 고유성이 모두 높은 역량은 내부 육성으로 확보합니다."];
-    caution = "이 판정은 분석에 넣지 못한 요인(예: 경영진 의지)에 약합니다. 그런 요인이 조금만 있어도 뽑기와의 차이가 사라질 수 있습니다.";
-  } else if(r==="Buy"){
-    rec="Buy"; head="외부에서 뽑으세요";
-    const c = bars("H2");
-    $("ev-sub").textContent = `전략적 가치 4~5, 고유성 1~2 기업 ${c.n}곳 (가상데이터)`;
-    why = ["필요한 역량은 핵심 경쟁력에 직결되지만 시장에서 통용되는 범용 기술입니다.",
-           "이 조건에서 뽑기가 키우기보다 13.4%p, 맡기기보다 7.0%p 높게 추정되었습니다.",
-           "인적자원 아키텍처 이론: 가치가 높지만 범용적인 역량은 시장에서 채용해 빠르게 확보합니다."];
-    caution = "채용한 핵심인력이 1년 안에 나가면 성과 우위가 사라집니다. 처우 경쟁력과 기존 직원과의 협업 구조를 먼저 점검하세요.";
-  } else if(r==="Borrow"){
-    const c = bars("H3");
-    $("ev-sub").textContent = `전략적 가치 1~2 기업 ${c.n}곳 (가상데이터). 아래는 성과이고, 판정은 비용 대비 성과로 합니다.`;
-    const cost = Object.fromEntries(S.map(s=>[s, Math.max(1, +$(`c-${s.toLowerCase()}`).value || 1)]));
-    const ce = Object.fromEntries(S.map(s=>[s, c[s].est/(cost[s]/100)]));
-    rec = S.reduce((a,b)=> ce[a]>=ce[b]?a:b);
-    head = rec==="Borrow" ? "외부에 맡기세요" : `입력한 견적으로는 ${KO[rec]}가 더 효율적입니다`;
-    why = ["필요한 역량이 핵심 경쟁력과는 거리가 멉니다. 이런 역량에 전담 인력을 두면 비용이 성과보다 커지기 쉽습니다.",
-           `입력한 견적 기준 비용 1억 원당 처리시간 절감률: ${S.map(s=>`${KO[s]} ${ce[s].toFixed(0)}%p`).join(", ")}`,
-           "거래비용 관점에서 가치가 낮은 역량은 계약으로 조달합니다."];
-    caution = "이 판정은 성과 분석보다 비용 견적이 결정합니다. 가상데이터에서는 전략 간 성과 차이가 없어도 맡기기가 비용 대비 가장 높게 나왔습니다. 실제 견적을 넣어야 의미가 있습니다.";
-  } else {
-    rec=null; head="후보 방식을 비교해서 정하세요";
-    const c = bars("ALL");
-    $("ev-sub").textContent = `분석의 판정 구간 밖이라 전체 기업 ${c.n}곳 평균을 보여 줍니다 (가상데이터). 전체 평균으로는 세 방식이 비슷합니다.`;
-    const cand = st.sv===3 ? (st.sp>=4 ? ["키우기","맡기기"] : st.sp<=2 ? ["뽑기","맡기기"] : ["키우기","뽑기","맡기기"]) : ["키우기","뽑기"];
-    why = [`이 조합(전략적 가치 ${st.sv}, 고유성 ${st.sp})은 분석 전에 판정 구간으로 정하지 않은 위치입니다.`,
-           `인접 구간을 보면 ${cand.join("·")} 중에서 고르는 것이 맞습니다.`,
-           "역량을 더 잘게 나눠 보면 구간 안으로 들어가는 경우가 많습니다. 예: '고객 응대 자동화' → '응대 문구 생성(범용)'과 '우리 제품 지식 정리(고유)'."];
-  }
-  v.className = "verdict " + (rec ? rec.toLowerCase() : "");
-  v.innerHTML = `<p class="name">${rec ? KO[rec] : "비교 필요"}</p><p class="ko">${head}${rec?` <span style="color:var(--muted);font-weight:500">(${FULL[rec]})</span>`:""}</p>${li(why)}${caution?`<div class="caution">${caution}</div>`:""}`;
+  const emp=Math.max(1,+$("emp").value||1), out=Math.max(0,+$("out").value||0), inn=Math.max(0,+$("inn").value||0);
+  $("w").textContent=(emp<30||emp>299)?"분석 대상은 30~299명입니다. 범위 밖이면 결과를 더 조심해서 보세요.":"";
+  const m=P.pop_model.params, prior=Math.min(out/emp, 2), nw=Math.min(inn/emp,3);
+  let y=m.const+m.prior_loss*prior+m.prior_new*nw+m.log_size*Math.log(emp)+m.seoul*(+$("seoul").value)+m.sw_dev*(+$("sw").value);
+  y=Math.max(0,y); const sd=P.pop_model.resid_sd, lo=Math.max(0,y-1.96*sd), hi=y+1.96*sd;
+  $("pred").textContent=pct(y); $("pi").textContent=`95% 예측구간 ${pct(lo)} ~ ${pct(hi)} · 지난 2년 이탈률 ${pct(prior)}`;
+  const max=0.9, x=v=>Math.min(100,Math.max(0,v/max*100));
+  const p=P.pop_pct;
+  $("dist").innerHTML=`<span class="band" style="left:${x(p["0.25"])}%;width:${x(p["0.75"])-x(p["0.25"])}%"></span><span class="mid" style="left:${x(p["0.5"])}%"></span><span class="pi" style="left:${x(lo)}%;width:${x(hi)-x(lo)}%"></span><span class="me" style="left:${x(y)}%"></span>`;
+  $("dt").innerHTML=[0,.15,.3,.45,.6,.75,.9].map(v=>`<span>${Math.round(v*100)}%</span>`).join("");
+  const ks=["0.1","0.25","0.5","0.75","0.9"]; let rank=ks.filter(k=>y>p[k]).length;
+  const lab=["하위 10% 안 (낮음)","하위 10~25%","25~50% (중간 아래)","50~75% (중간 위)","상위 10~25% (높음)","상위 10% 안 (매우 높음)"][rank];
+  $("pos").textContent="비슷한 IT 중소기업 대비: "+lab;
+  $("posx").textContent=`2,224곳의 2026년 연환산 이탈률 중앙값은 ${pct(p["0.5"])}, 가운데 50%는 ${pct(p["0.25"])}~${pct(p["0.75"])}입니다.`;
+  const z=(SQ[+$("sent").value]-P.sent.neg_mean)/P.sent.neg_sd;
+  const d=P.sent.b_pp_per_sd*z, dlo=Math.min(P.sent.lo*z,P.sent.hi*z), dhi=Math.max(P.sent.lo*z,P.sent.hi*z);
+  $("sx").innerHTML=`선택한 리뷰 분위기를 반영하면 예측 변화는 <b>${d>=0?"+":""}${d.toFixed(1)}%p</b> (가능 범위 ${dlo.toFixed(1)} ~ ${dhi>=0?"+":""}${dhi.toFixed(1)}%p)입니다.`;
+  const todo=[];
+  if(rank>=4) todo.push("이탈률이 업계 상위권입니다. 퇴사자 면담 기록으로 원인부터 확인하세요(리뷰보다 직접적).");
+  if(nw>prior+0.1) todo.push("입사가 퇴사보다 많아 빠르게 커지는 중입니다. 신규 입사자의 1년 내 이탈을 따로 추적하세요.");
+  if(prior>P.pop_prior_pct["0.75"]) todo.push("지난 2년 이탈률이 높아 내년 예측도 높게 나옵니다. 이탈은 해마다 이어지는 경향이 강합니다(계수 "+m.prior_loss.toFixed(2)+").");
+  todo.push("외부 리뷰는 조기경보로 쓰기보다 이미 있는 문제를 확인하는 거울로 보세요.");
+  todo.push("분기마다 국민연금 상실자 수로 이 점검을 반복해 추세를 보세요.");
+  $("todo").innerHTML=todo.map(t=>`<li>${t}</li>`).join("");
 }
-
-seg("sv","sv"); seg("sp","sp"); seg("dm","dm");
-buildMatrix();
-["emp","it"].forEach(id=>$(id).addEventListener("input",render));
-for(const s of S){ $(`c-${s.toLowerCase()}`).addEventListener("input",()=>{costTouched[s]=true; render();}); }
+["emp","out","inn","seoul","sw","sent"].forEach(id=>$(id).addEventListener("input",render));
 render();
 </script>
-</body>
-</html>
+</body></html>

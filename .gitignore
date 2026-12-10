@@ -10,6 +10,8 @@
 !/data/
 !/outputs/
 !/report/
+!/src_v3/
+!/outputs_v3/
 __pycache__/
 *.pyc
 .env
