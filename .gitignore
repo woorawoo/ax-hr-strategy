@@ -11,6 +11,7 @@
 !/outputs/
 !/report/
 !/src_v3/
+!/final-simulator/
 !/outputs_v3/
 __pycache__/
 *.pyc
